@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Shows which WorkVault profile is active and what is actually switched off.
+
+echo "== Active profile =="
+cat /run/workvault/active-profile 2>/dev/null || echo "(no profile recorded - did the services run?)"
+
+echo
+echo "== Radios (rfkill) =="
+rfkill list 2>/dev/null || echo "rfkill not available"
+
+echo
+echo "== Networking =="
+nmcli general status 2>/dev/null || echo "NetworkManager not running"
+
+echo
+echo "== Loaded sound modules =="
+lsmod | awk '$1 ~ /^snd/ {print $1}' | head -n 20
+[ "$(lsmod | grep -c '^snd')" -eq 0 ] && echo "none"
+
+echo
+echo "== Camera =="
+if lsmod | grep -q '^uvcvideo'; then echo "uvcvideo LOADED"; else echo "uvcvideo not loaded"; fi
+ls /dev/video* 2>/dev/null || echo "no /dev/video* devices"

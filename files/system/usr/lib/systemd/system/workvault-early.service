@@ -1,0 +1,15 @@
+[Unit]
+Description=WorkVault: block hardware modules for the boot profile
+DefaultDependencies=no
+# Must run before udev loads drivers. Do NOT add After=local-fs.target here:
+# mounts wait on udev, so that would create an ordering cycle.
+Before=systemd-udevd.service systemd-udev-trigger.service sysinit.target
+ConditionPathExists=/usr/libexec/workvault/apply-profile
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/bash /usr/libexec/workvault/apply-profile early
+
+[Install]
+WantedBy=sysinit.target

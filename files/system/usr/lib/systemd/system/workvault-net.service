@@ -1,0 +1,14 @@
+[Unit]
+Description=WorkVault: apply radio and network state for the boot profile
+After=workvault-early.service local-fs.target
+Before=network-pre.target NetworkManager.service
+Wants=network-pre.target
+ConditionPathExists=/usr/libexec/workvault/apply-profile
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/bash /usr/libexec/workvault/apply-profile net
+
+[Install]
+WantedBy=multi-user.target
